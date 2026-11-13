@@ -16,10 +16,10 @@ class FlightSimulator(QMainWindow):
         self.setWindowTitle("PWS Flight Simulator")
         self.resize(1100, 700)
 
-        label = QLabel("PWS Flight Simulator")
+        label = QLabel("Tim tim tim tim")
         label.setAlignment(Qt.AlignCenter)
         label.setStyleSheet(
-            "font-size: 28px; font-weight: bold;"
+            "font-size: 50px; font-weight: bold;"
         )
 
         self.setCentralWidget(label)
