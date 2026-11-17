@@ -3,8 +3,9 @@ from PySide6.QtWidgets import (
     QMainWindow, QWidget, QHBoxLayout,
     QVBoxLayout, QLabel, QFrame
 )
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, QTimer
 from visualization import RouteVisualization
+from simulation import step
 
 class FlightSimulatorWindow(QMainWindow):
     def __init__(self):
@@ -36,6 +37,16 @@ class FlightSimulatorWindow(QMainWindow):
             "Route"
         )
         self.route_visualization = RouteVisualization()
+
+        # Timer voor de simulatie
+        self.timer = QTimer(self)
+        self.timer.setInterval(25)
+
+        # Elke 25 ms de simulatie bijwerken
+        self.timer.timeout.connect(self.update_simulation)
+
+        # Simulatie starten
+        self.timer.start()
 
         self.route_panel.layout().insertWidget(
             1,
@@ -91,3 +102,13 @@ class FlightSimulatorWindow(QMainWindow):
         layout.addStretch()
 
         return panel
+
+    def update_simulation(self):
+        # Eén tijdstap van 25 milliseconden
+        dt = 0.025
+
+        # Verplaatsing uit de simulatie ophalen
+        dx, dy = step(dt)
+
+        # Vliegtuig en blauwe route bijwerken
+        self.route_visualization.move_aircraft(dx, dy)

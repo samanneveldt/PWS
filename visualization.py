@@ -1,10 +1,13 @@
 
 import pyqtgraph as pg
-
-from PySide6.QtCore import Qt
+import numpy as np
+import math
+from PIL import Image
+from PySide6.QtCore import Qt 
+from PySide6.QtGui import QPainterPath, QPen, QBrush, QColor
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout,
-    QPushButton
+    QPushButton, QGraphicsPathItem
 )
 
 
@@ -46,73 +49,144 @@ class RouteVisualization(QWidget):
             )
         )
 
-        # Vliegtuig als eigen grafisch symbool
-        airplane_path = pg.QtGui.QPainterPath()
-        airplane_path.moveTo(0, -12)
-        airplane_path.lineTo(3, -3)
-        airplane_path.lineTo(10, 3)
-        airplane_path.lineTo(10, 5)
-        airplane_path.lineTo(2, 3)
-        airplane_path.lineTo(2, 10)
-        airplane_path.lineTo(5, 12)
-        airplane_path.lineTo(5, 14)
-        airplane_path.lineTo(0, 12)
-        airplane_path.lineTo(-5, 14)
-        airplane_path.lineTo(-5, 12)
-        airplane_path.lineTo(-2, 10)
-        airplane_path.lineTo(-2, 3)
-        airplane_path.lineTo(-10, 5)
-        airplane_path.lineTo(-10, 3)
-        airplane_path.lineTo(-3, -3)
+        # Wit vliegtuigsymbool, met de neus naar boven
+        airplane_path = QPainterPath()
+
+        airplane_path.moveTo(0, -14)    # Neus
+        airplane_path.lineTo(3, -4)
+        airplane_path.lineTo(12, 4)     # Rechtervleugel
+        airplane_path.lineTo(12, 7)
+        airplane_path.lineTo(3, 4)
+        airplane_path.lineTo(2, 11)
+        airplane_path.lineTo(6, 15)
+        airplane_path.lineTo(6, 17)
+        airplane_path.lineTo(0, 14)
+        airplane_path.lineTo(-6, 17)
+        airplane_path.lineTo(-6, 15)
+        airplane_path.lineTo(-2, 11)
+        airplane_path.lineTo(-3, 4)
+        airplane_path.lineTo(-12, 7)    # Linkervleugel
+        airplane_path.lineTo(-12, 4)
+        airplane_path.lineTo(-3, -4)
         airplane_path.closeSubpath()
 
-        self.aircraft = pg.ScatterPlotItem(
-            x=[5],
-            y=[5],
-            symbol=airplane_path,
-            size=24,
-            brush=pg.mkBrush("white"),
-            pen=pg.mkPen("white")
+        # Grafisch object maken
+        self.aircraft = QGraphicsPathItem(airplane_path)
+
+        # Witte kleur
+        self.aircraft.setBrush(QBrush(QColor("white")))
+        self.aircraft.setPen(QPen(QColor("white"), 0))
+
+        # Grootte blijft gelijk bij in- en uitzoomen
+        self.aircraft.setFlag(
+            QGraphicsPathItem.GraphicsItemFlag.ItemIgnoresTransformations,
+            True
         )
+
+        # Vliegtuig toevoegen aan de kaart
         self.plot.addItem(self.aircraft)
 
-        # Windroos als tekstoverlay
-        self.compass = pg.TextItem(
-            text="N\n↑\nW  +  E\nS",
-            color="#aaaaaa",
-            anchor=(1, 0)
+        # Beginpositie (kaartcoördinaten in km)
+        self.aircraft.setPos(0, 0)
+
+        # Huidige vliegtuigpositie in meters
+        self.x = 0.0
+        self.y = 0.0
+
+        # Geschiedenis van de gevlogen route in kilometers
+        self.flown_x = [0.0]
+        self.flown_y = [0.0]
+
+        # Blauwe lijn voor de daadwerkelijke vliegroute
+        self.flown_line = self.plot.plot(
+            self.flown_x,
+            self.flown_y,
+            pen=pg.mkPen("#3b82f6", width=4)
         )
-        self.compass.setPos(10, 10)
-        self.plot.addItem(self.compass)
+
+        # Vliegtuig op de beginpositie plaatsen
+        self.aircraft.setPos(0, 0)
+
+        # Windroos als tekstoverlay
+        windroos = np.array(Image.open("assets/windroos.png").convert("RGBA"))
+        self.compass = pg.ImageItem(windroos, axisOrder="row-major")
+        self.plot.addItem(self.compass, ignoreBounds=True)
+        self.plot.getViewBox().sigRangeChanged.connect(
+            self.update_compass_position
+        )
 
         # Eerste zichtbare gebied
         self.plot.setXRange(-2, 12, padding=0)
         self.plot.setYRange(-2, 12, padding=0)
+        self.update_compass_position()
 
         layout.addWidget(self.plot, 1)
-
-        # Zoombediening
-        buttons = QHBoxLayout()
-
-        zoom_in = QPushButton("+")
-        zoom_out = QPushButton("−")
-        reset_zoom = QPushButton("Herstel weergave")
-
-        zoom_in.clicked.connect(
-            lambda: self.plot.getViewBox().scaleBy((0.8, 0.8))
-        )
-        zoom_out.clicked.connect(
-            lambda: self.plot.getViewBox().scaleBy((1.25, 1.25))
-        )
-        reset_zoom.clicked.connect(self.reset_view)
-
-        buttons.addStretch()
-        buttons.addWidget(zoom_in)
-        buttons.addWidget(zoom_out)
-        buttons.addWidget(reset_zoom)
-
-        layout.addLayout(buttons)
 
     def reset_view(self):
         self.plot.setXRange(-2, 12, padding=0)
         self.plot.setYRange(-2, 12, padding=0)
+
+    
+    def update_compass_position(self, *args):
+        view = self.plot.getViewBox()
+
+        # Zichtbare kaartgrenzen
+        (xmin, xmax), (ymin, ymax) = view.viewRange()
+
+        # Afmetingen van het zichtbare kaartgebied
+        width = xmax - xmin
+        height = ymax - ymin
+
+        # Afmetingen van de kaart in schermpixels
+        pixel_width = view.width()
+        pixel_height = view.height()
+
+        if pixel_width <= 0 or pixel_height <= 0:
+            return
+
+        # Gewenste afbeeldingsgrootte in schermpixels
+        image_size = 90
+        margin = 15
+
+        # Omrekenen van pixels naar kaartcoördinaten
+        image_width = image_size * width / pixel_width
+        image_height = image_size * height / pixel_height
+
+        margin_x = margin * width / pixel_width
+        margin_y = margin * height / pixel_height
+
+        # Afbeelding schalen en rechtsboven plaatsen
+        self.compass.setRect(
+            xmax - margin_x - image_width,
+            ymax - margin_y - image_height,
+            image_width,
+            image_height
+        )
+
+    def move_aircraft(self, dx, dy):
+        # Nieuwe positie in meters
+        self.x += dx
+        self.y += dy
+
+        # Omrekenen naar kilometers voor de routekaart
+        x_km = self.x / 1000
+        y_km = self.y / 1000
+
+        # Vliegtuig verplaatsen
+        self.aircraft.setPos(x_km, y_km)
+
+        if dx != 0 or dy != 0:
+            angle = math.degrees(math.atan2(dy, dx))
+            self.aircraft.setRotation(90 - angle)
+            self.aircraft.setTransformOriginPoint(0, 0)
+
+        # Nieuwe positie toevoegen aan de gevlogen route
+        self.flown_x.append(x_km)
+        self.flown_y.append(y_km)
+
+        # Blauwe lijn bijwerken
+        self.flown_line.setData(
+            self.flown_x, 
+            self.flown_y
+        )
+        
