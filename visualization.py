@@ -2,6 +2,7 @@
 import pyqtgraph as pg
 import numpy as np
 import math
+import simulation
 from PIL import Image
 from PySide6.QtCore import Qt 
 from PySide6.QtGui import QPainterPath, QPen, QBrush, QColor
@@ -48,6 +49,7 @@ class RouteVisualization(QWidget):
                 style=Qt.PenStyle.DashLine
             )
         )
+        self.route_line.setZValue(0)
 
         # Wit vliegtuigsymbool, met de neus naar boven
         airplane_path = QPainterPath()
@@ -72,6 +74,7 @@ class RouteVisualization(QWidget):
 
         # Grafisch object maken
         self.aircraft = QGraphicsPathItem(airplane_path)
+        self.aircraft.setZValue(10)
 
         # Witte kleur
         self.aircraft.setBrush(QBrush(QColor("white")))
@@ -103,6 +106,7 @@ class RouteVisualization(QWidget):
             self.flown_y,
             pen=pg.mkPen("#3b82f6", width=4)
         )
+        self.flown_line.setZValue(1)
 
         # Vliegtuig op de beginpositie plaatsen
         self.aircraft.setPos(0, 0)
@@ -163,22 +167,15 @@ class RouteVisualization(QWidget):
             image_height
         )
 
-    def move_aircraft(self, dx, dy):
-        # Nieuwe positie in meters
-        self.x += dx
-        self.y += dy
+    def move_aircraft(self, x, y, heading):
 
         # Omrekenen naar kilometers voor de routekaart
-        x_km = self.x / 1000
-        y_km = self.y / 1000
+        x_km = simulation.x / 1000
+        y_km = simulation.y / 1000
 
         # Vliegtuig verplaatsen
         self.aircraft.setPos(x_km, y_km)
-
-        if dx != 0 or dy != 0:
-            angle = math.degrees(math.atan2(dy, dx))
-            self.aircraft.setRotation(90 - angle)
-            self.aircraft.setTransformOriginPoint(0, 0)
+        self.aircraft.setRotation(90 - simulation.heading)
 
         # Nieuwe positie toevoegen aan de gevlogen route
         self.flown_x.append(x_km)

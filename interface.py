@@ -5,7 +5,7 @@ from PySide6.QtWidgets import (
 )
 from PySide6.QtCore import Qt, QTimer
 from visualization import RouteVisualization
-from simulation import step
+import simulation
 
 class FlightSimulatorWindow(QMainWindow):
     def __init__(self):
@@ -108,7 +108,11 @@ class FlightSimulatorWindow(QMainWindow):
         dt = 0.025
 
         # Verplaatsing uit de simulatie ophalen
-        dx, dy = step(dt)
+        simulation.step(dt)
 
         # Vliegtuig en blauwe route bijwerken
-        self.route_visualization.move_aircraft(dx, dy)
+        self.route_visualization.move_aircraft(
+            x=simulation.x,
+            y=simulation.y,
+            heading=simulation.heading
+        )
