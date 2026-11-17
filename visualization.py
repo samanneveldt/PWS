@@ -186,4 +186,14 @@ class RouteVisualization(QWidget):
             self.flown_x, 
             self.flown_y
         )
-        
+
+    def reset_flight(self):
+        self.aircraft.setPos(0, 0)
+
+        self.flown_x = [0.0]
+        self.flown_y = [0.0]
+
+        self.flown_line.setData(
+            self.flown_x,
+            self.flown_y
+        )
