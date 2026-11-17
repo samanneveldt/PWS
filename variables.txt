@@ -1,0 +1,17 @@
+flight_data = {
+    "x": 1200.0,          # meter, oost
+    "y": 3500.0,          # meter, noord
+    "altitude": 3000.0,   # meter
+    "heading": 90.0,      # graden
+    "airspeed": 120.0,    # knopen
+    "groundspeed": 125.0, # knopen
+    "vertical_speed": 0.0 # meter/seconde
+}
+
+settings = {
+    "target_altitude": 4000.0,
+    "target_heading": 120.0,
+    "wind_speed": 20.0,
+    "wind_direction": 270.0,
+    "temperature": 15.0
+}

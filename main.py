@@ -1,34 +1,10 @@
-
 import sys
+from PySide6.QtWidgets import QApplication
+from interface import FlightSimulatorWindow
 
-from PySide6.QtWidgets import (
-    QApplication,
-    QMainWindow,
-    QLabel,
-)
-from PySide6.QtCore import Qt
+app = QApplication(sys.argv)
 
+window = FlightSimulatorWindow()
+window.show()
 
-class FlightSimulator(QMainWindow):
-    def __init__(self):
-        super().__init__()
-
-        self.setWindowTitle("PWS Flight Simulator")
-        self.resize(1100, 700)
-
-        label = QLabel("Tim tim tim tim")
-        label.setAlignment(Qt.AlignCenter)
-        label.setStyleSheet(
-            "font-size: 50px; font-weight: bold;"
-        )
-
-        self.setCentralWidget(label)
-
-
-if __name__ == "__main__":
-    app = QApplication(sys.argv)
-
-    window = FlightSimulator()
-    window.show()
-
-    sys.exit(app.exec())
+sys.exit(app.exec())
