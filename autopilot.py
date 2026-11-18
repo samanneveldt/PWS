@@ -1,4 +1,8 @@
- 
+from interface import dt
+
+
+
+
 
 class PID:
     def __init__(self, Kp, Ki, Kd):
@@ -9,18 +13,18 @@ class PID:
         self.integral = 0
         self.previous_error = 0
 
-    def update(self, setpoint, measurement, dt):
+    def update(self, setpoint, measurement):
 
         error = setpoint - measurement
 
         P = self.Kp * error
 
-        self.integral += error * dt
+        self.integral += error * interface.dt
         I = self.Ki * self.integral
 
         derivative = (
             error - self.previous_error
-        ) / dt
+        ) / interface.dt
 
         D = self.Kd * derivative
 
