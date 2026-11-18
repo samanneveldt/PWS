@@ -9,6 +9,8 @@ from controls import ControlsPanel
 import simulation
 import math
 
+dt = 0.025  # Tijdstap in seconden (25 milliseconden)
+
 class FlightSimulatorWindow(QMainWindow):
     def __init__(self):
         super().__init__()
@@ -209,8 +211,8 @@ class FlightSimulatorWindow(QMainWindow):
 
     def update_simulation(self):
         # Eén tijdstap van 25 milliseconden
-        dt = 0.025
-
+        global dt
+        
         # Verplaatsing uit de simulatie ophalen
         simulation.step(dt)
 
