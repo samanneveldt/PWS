@@ -5,7 +5,9 @@ from PySide6.QtWidgets import (
 )
 from PySide6.QtCore import Qt, QTimer
 from visualization import RouteVisualization
+from controls import ControlsPanel
 import simulation
+import math
 
 class FlightSimulatorWindow(QMainWindow):
     def __init__(self):
@@ -13,14 +15,24 @@ class FlightSimulatorWindow(QMainWindow):
 
         self.setWindowTitle("PWS Flight Simulator")
         self.resize(1500, 850)
-        self.setMinimumSize(1100, 650)
+        self.setMinimumSize(1180, 800)
+
+        # Bijhouden of de simulatie gestart is
+        self._has_started_since_reset = False
+
+        # Beginpositie van het vliegtuig
+        self._start_x = float(getattr(simulation, "x", 0.0))
+        self._start_y = float(getattr(simulation, "y", 0.0))
+
+        # Huidige geselecteerde route
+        self._selected_route_index = 0
 
         central = QWidget()
         self.setCentralWidget(central)
 
         layout = QVBoxLayout(central)
         layout.setContentsMargins(20, 20, 20, 20)
-        layout.setSpacing(20)
+        layout.setSpacing(16)
 
         title = QLabel("✈  PWS Flight Simulator")
         title.setObjectName("title")
@@ -36,15 +48,66 @@ class FlightSimulatorWindow(QMainWindow):
         self.route_panel = self.create_panel(
             "Route"
         )
+        self.controls_panel = self.create_panel(
+            "Bediening en vluchtgegevens"
+        )
         self.route_visualization = RouteVisualization()
+        
+        self.routes = [
+            (
+                "Route 1 — Huidige route",
+                list(zip(
+                    self.route_visualization.route_x,
+                    self.route_visualization.route_y
+                ))
+            ),
+            (
+                "Route 2 — Oostwaarts",
+                [(0, 0), (2, 0), (5, 2), (7, 4), (10, 3)]
+            ),
+            (
+                "Route 3 — Noordwaarts",
+                [(0, 0), (1, 3), (4, 5), (6, 7), (9, 8)]
+            )
+        ]
 
         # Timer voor de simulatie
         self.timer = QTimer(self)
         self.timer.setInterval(25)
-
-        # Elke 25 ms de simulatie bijwerken
         self.timer.timeout.connect(self.update_simulation)
+        # Elke 25 ms de simulatie bijwerken
 
+        # Bedieningspaneel aanmaken
+        self.controls_widget = ControlsPanel(simulation)
+
+        # Bedieningspaneel in het rechterpaneel plaatsen
+        self.controls_panel.layout().insertWidget(
+            1,
+            self.controls_widget,
+            1
+        )
+
+        self.controls_widget.start_button.clicked.connect(
+             self.start_simulation
+        )
+
+        self.controls_widget.pause_button.clicked.connect(
+            self.pause_simulation
+        )
+
+        self.controls_widget.reset_button.clicked.connect(
+            self.reset_simulation
+        )
+
+        self.controls_widget.set_routes(
+            [name for name, _ in self.routes]
+        )
+
+        self.controls_widget.route_combo.currentIndexChanged.connect(
+            self.on_route_changed
+        )
+
+        self.on_route_changed(0)
         # Simulatie starten
         self.timer.start()
 
@@ -53,9 +116,8 @@ class FlightSimulatorWindow(QMainWindow):
             self.route_visualization,
             1
         )
-        self.controls_panel = self.create_panel(
-            "Bediening en vluchtgegevens"
-        )
+
+        self.controls_widget.update_values()
 
         content.addWidget(self.altitude_panel, 2)
         content.addWidget(self.route_panel, 5)
@@ -88,6 +150,9 @@ class FlightSimulatorWindow(QMainWindow):
             }
         """)
 
+        self.controls_widget.set_status("Gereed")
+        self.update_route_availability()
+
     def create_panel(self, title):
         panel = QFrame()
         panel.setObjectName("panel")
@@ -103,6 +168,45 @@ class FlightSimulatorWindow(QMainWindow):
 
         return panel
 
+    def on_route_changed(self, index):
+        if not 0 <= index < len(self.routes):
+            return
+
+        # Routewijziging blokkeren tijdens of na een vlucht
+        if not self._route_is_editable():
+            combo = self.controls_widget.route_combo
+
+            combo.blockSignals(True)
+            combo.setCurrentIndex(self._selected_route_index)
+            combo.blockSignals(False)
+
+            return
+
+        # Nieuwe route onthouden
+        self._selected_route_index = index
+
+        name, points = self.routes[index]
+
+        x_km = [point[0] for point in points]
+        y_km = [point[1] for point in points]
+
+        # Groene route bijwerken
+        self.route_visualization.route_x = x_km
+        self.route_visualization.route_y = y_km
+
+        self.route_visualization.route_line.setData(
+            x_km,
+            y_km
+        )
+
+        # Waypoints beschikbaar maken voor simulation.py
+        simulation.selected_route = name
+
+        simulation.route_waypoints = [
+            (x * 1000, y * 1000)
+            for x, y in points
+        ]
+
     def update_simulation(self):
         # Eén tijdstap van 25 milliseconden
         dt = 0.025
@@ -115,4 +219,81 @@ class FlightSimulatorWindow(QMainWindow):
             x=simulation.x,
             y=simulation.y,
             heading=simulation.heading
+        )
+
+        self.controls_widget.update_values(dt)
+        self.update_route_availability()
+
+    def start_simulation(self):
+        self._has_started_since_reset = True
+
+        self.timer.start()
+        self.controls_widget.set_status("Actief")
+
+        self.update_route_availability()
+
+    def pause_simulation(self):
+        self.timer.stop()
+        self.controls_widget.set_status("Gepauzeerd")
+
+        self.update_route_availability()
+
+    def reset_simulation(self):
+        self.timer.stop()
+
+        # Simulatie resetten
+        simulation.reset()
+
+        # Visualisatie resetten
+        self.route_visualization.reset_flight()
+
+        # Vluchtgegevens resetten
+        self.controls_widget.clear_vertical_history()
+        self.controls_widget.update_values()
+        self.controls_widget.set_status("Gereed")
+
+        # Route alleen ontgrendelen op de startpositie
+        self._has_started_since_reset = (
+            not self._at_start_position()
+        )
+
+        self.update_route_availability()
+
+        # De gekozen route opnieuw doorgeven aan de simulatie
+        if self._route_is_editable():
+            self.on_route_changed(
+                self._selected_route_index
+            )
+    
+    def _at_start_position(self):
+        try:
+            x = float(simulation.x)
+            y = float(simulation.y)
+
+            return (
+                math.isfinite(x)
+                and math.isfinite(y)
+                and math.isclose(
+                    x, self._start_x,
+                    rel_tol=0, abs_tol=0.001
+                )
+                and math.isclose(
+                    y, self._start_y,
+                    rel_tol=0, abs_tol=0.001
+                )
+            )
+
+        except (AttributeError, TypeError, ValueError):
+            return False
+
+    def _route_is_editable(self):
+        return (
+            not self.timer.isActive()
+            and not self._has_started_since_reset
+            and self._at_start_position()
+        )
+
+    def update_route_availability(self):
+        self.controls_widget.set_route_editable(
+            self._route_is_editable()
         )

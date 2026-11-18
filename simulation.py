@@ -23,5 +23,18 @@ def step(dt):
     x += dx
     y += dy
 
+    # Tijdelijk! Hiermee wordt eigenlijk grondsnelheid berekent, niet luchtsnelheid!
+    airspeed = math.hypot(dx, dy) / dt
+
     if dx != 0 or dy != 0:
-        heading = math.degrees(math.atan2(dy, dx))
+        heading = math.degrees(math.atan2(dy, dx)) % 360
+
+def reset():
+    global x, y, altitude, heading, airspeed, time
+
+    x = 0.0
+    y = 0.0
+    altitude = 1001.0
+    heading = 91.0
+    airspeed = 71.0
+    time = 0.0
