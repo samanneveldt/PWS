@@ -3,7 +3,6 @@ from interface import dt
 
 
 
-
 class PID:
     def __init__(self, Kp, Ki, Kd):
         self.Kp = Kp
@@ -14,6 +13,8 @@ class PID:
         self.previous_error = 0
 
     def update(self, setpoint, measurement):
+
+        global interface.dt
 
         error = setpoint - measurement
 
