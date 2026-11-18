@@ -175,7 +175,7 @@ class RouteVisualization(QWidget):
 
         # Vliegtuig verplaatsen
         self.aircraft.setPos(x_km, y_km)
-        self.aircraft.setRotation(90 - simulation.heading)
+        self.aircraft.setRotation(simulation.heading)
 
         # Nieuwe positie toevoegen aan de gevlogen route
         self.flown_x.append(x_km)

@@ -1,8 +1,3 @@
-from interface import dt
-
-
-
-
 class PID:
     def __init__(self, Kp, Ki, Kd):
         self.Kp = Kp
@@ -12,20 +7,21 @@ class PID:
         self.integral = 0
         self.previous_error = 0
 
-    def update(self, setpoint, measurement):
-
-        global interface.dt
-
+    def update(self, setpoint, measurement, dt):
         error = setpoint - measurement
 
         P = self.Kp * error
 
-        self.integral += error * interface.dt
+        self.integral += error * dt
         I = self.Ki * self.integral
 
-        derivative = (
+        # derivative is in de eerste berekening altijd 0, omdat er dan nog geen vorige fout is
+        if self.previous_error is None:
+            derivative = 0
+        else: 
+             derivative = (
             error - self.previous_error
-        ) / interface.dt
+            ) / dt
 
         D = self.Kd * derivative
 
