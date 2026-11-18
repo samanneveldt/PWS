@@ -1,4 +1,4 @@
-
+from pathlib import Path
 from PySide6.QtWidgets import (
     QMainWindow, QWidget, QHBoxLayout,
     QVBoxLayout, QLabel, QFrame
@@ -6,14 +6,18 @@ from PySide6.QtWidgets import (
 from PySide6.QtCore import Qt, QTimer
 from visualization import RouteVisualization
 from controls import ControlsPanel
+from flight_logger import FlightLogger
 import simulation
 import math
+import json
 
 dt = 0.025  # Tijdstap in seconden (25 milliseconden)
 
 class FlightSimulatorWindow(QMainWindow):
     def __init__(self):
         super().__init__()
+
+        self.flight_logger = FlightLogger()
 
         self.setWindowTitle("PWS Flight Simulator")
         self.resize(1500, 850)
@@ -55,23 +59,7 @@ class FlightSimulatorWindow(QMainWindow):
         )
         self.route_visualization = RouteVisualization()
         
-        self.routes = [
-            (
-                "Route 1 — Huidige route",
-                list(zip(
-                    self.route_visualization.route_x,
-                    self.route_visualization.route_y
-                ))
-            ),
-            (
-                "Route 2 — Oostwaarts",
-                [(0, 0), (2, 0), (5, 2), (7, 4), (10, 3)]
-            ),
-            (
-                "Route 3 — Noordwaarts",
-                [(0, 0), (1, 3), (4, 5), (6, 7), (9, 8)]
-            )
-        ]
+        self.routes = load_routes()
 
         # Timer voor de simulatie
         self.timer = QTimer(self)
@@ -110,8 +98,6 @@ class FlightSimulatorWindow(QMainWindow):
         )
 
         self.on_route_changed(0)
-        # Simulatie starten
-        self.timer.start()
 
         self.route_panel.layout().insertWidget(
             1,
@@ -208,6 +194,9 @@ class FlightSimulatorWindow(QMainWindow):
             (x * 1000, y * 1000)
             for x, y in points
         ]
+        simulation.current_waypoint_index = 0
+        simulation.route_following = True
+        simulation.route_segment_index = 0
 
     def update_simulation(self):
         # Eén tijdstap van 25 milliseconden
@@ -215,6 +204,7 @@ class FlightSimulatorWindow(QMainWindow):
         
         # Verplaatsing uit de simulatie ophalen
         simulation.step(dt)
+        self.flight_logger.record(simulation)
 
         # Vliegtuig en blauwe route bijwerken
         self.route_visualization.move_aircraft(
@@ -227,6 +217,9 @@ class FlightSimulatorWindow(QMainWindow):
         self.update_route_availability()
 
     def start_simulation(self):
+        if not self._has_started_since_reset:
+            self.flight_logger.start()
+
         self._has_started_since_reset = True
 
         self.timer.start()
@@ -243,6 +236,7 @@ class FlightSimulatorWindow(QMainWindow):
     def reset_simulation(self):
         self.timer.stop()
 
+        self.flight_logger.stop()
         # Simulatie resetten
         simulation.reset()
 
@@ -299,3 +293,26 @@ class FlightSimulatorWindow(QMainWindow):
         self.controls_widget.set_route_editable(
             self._route_is_editable()
         )
+
+    def closeEvent(self, event):
+        self.flight_logger.stop()
+        super().closeEvent(event)
+
+def load_routes():
+    path = Path(__file__).resolve().parent / "routes.json"
+
+    with open(path, "r", encoding="utf-8") as file:
+        data = json.load(file)
+
+    routes = []
+
+    for route in data["routes"]:
+        name = route["name"]
+        points = [
+            (float(x), float(y))
+            for x, y in route["waypoints"]
+        ]
+
+        routes.append((name, points))
+
+    return routes

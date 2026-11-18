@@ -5,7 +5,7 @@ class PID:
         self.Kd = Kd
 
         self.integral = 0
-        self.previous_error = 0
+        self.previous_error = None
 
     def update(self, setpoint, measurement, dt):
         error = setpoint - measurement
