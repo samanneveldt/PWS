@@ -75,7 +75,7 @@ class FlightSimulatorWindow(QMainWindow):
 
         # Timer voor de simulatie
         self.timer = QTimer(self)
-        self.timer.setInterval(25)
+        self.timer.setInterval(dt * 1000)  # Interval in milliseconden
         self.timer.timeout.connect(self.update_simulation)
         # Elke 25 ms de simulatie bijwerken
 
