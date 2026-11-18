@@ -5,7 +5,6 @@ from PySide6.QtWidgets import QApplication
 from PySide6.QtGui import QIcon, QPixmap, QImage
 from interface import FlightSimulatorWindow
 
-
 def create_rounded_icon(image_path, radius=55):
     # Afbeelding openen en vierkant maken
     image = Image.open(image_path).convert("RGBA")
@@ -60,8 +59,14 @@ icon_path = Path(__file__).resolve().parent / "assets" / "windroos.png"
 
 if sys.platform == "darwin":
     icon = create_rounded_icon(icon_path, radius=55)
-else:
-    icon = icon_path
+elif sys.platform == "win32":
+    import ctypes
+
+    set_app_id = ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID
+    set_app_id.argtypes = [ctypes.c_wchar_p]
+    set_app_id.restype = ctypes.c_long
+    result = set_app_id("PWS.FlightSimulator")
+    icon = QIcon(str(icon_path))
 
 app.setWindowIcon(icon)
 

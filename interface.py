@@ -224,7 +224,6 @@ class FlightSimulatorWindow(QMainWindow):
         self.controls_widget.update_values(dt)
         self.update_route_availability()
 
-
     def start_simulation(self):
         self._has_started_since_reset = True
 
@@ -233,13 +232,11 @@ class FlightSimulatorWindow(QMainWindow):
 
         self.update_route_availability()
 
-
     def pause_simulation(self):
         self.timer.stop()
         self.controls_widget.set_status("Gepauzeerd")
 
         self.update_route_availability()
-
 
     def reset_simulation(self):
         self.timer.stop()
@@ -267,8 +264,6 @@ class FlightSimulatorWindow(QMainWindow):
             self.on_route_changed(
                 self._selected_route_index
             )
-
-
     
     def _at_start_position(self):
         try:
@@ -291,14 +286,12 @@ class FlightSimulatorWindow(QMainWindow):
         except (AttributeError, TypeError, ValueError):
             return False
 
-
     def _route_is_editable(self):
         return (
             not self.timer.isActive()
             and not self._has_started_since_reset
             and self._at_start_position()
         )
-
 
     def update_route_availability(self):
         self.controls_widget.set_route_editable(
