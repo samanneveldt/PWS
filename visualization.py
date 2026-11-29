@@ -2,15 +2,12 @@
 import pyqtgraph as pg
 import numpy as np
 import math
+from collections import deque
 import simulation
 from PIL import Image
 from PySide6.QtCore import Qt 
-from PySide6.QtGui import QPainterPath, QPen, QBrush, QColor
-from PySide6.QtWidgets import (
-    QWidget, QVBoxLayout, QHBoxLayout,
-    QPushButton, QGraphicsPathItem
-)
-
+from PySide6.QtGui import QPainterPath, QPen, QBrush, QColor, QTransform
+from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QPushButton, QGraphicsPathItem, QGraphicsItem
 
 class RouteVisualization(QWidget):
     def __init__(self):
@@ -197,3 +194,102 @@ class RouteVisualization(QWidget):
             self.flown_x,
             self.flown_y
         )
+
+class AltitudeVisualization(pg.PlotWidget):
+
+    def __init__(self, aircraft_item):
+        super().__init__()
+
+        self.setBackground("#000000")
+        self.setLabel("left", "Hoogte", units="km")
+        self.showGrid(x=False, y=True, alpha=0.15)
+        self.hideAxis("bottom")
+        self.setMouseEnabled(x=False, y=False)
+        self.setMenuEnabled(False)
+        self.getPlotItem().hideButtons()
+
+        # Gewenste hoogte
+        self.target_line = pg.InfiniteLine(
+            pos=1, angle=0,
+            pen=pg.mkPen("#22c55e", width=4,
+                         style=Qt.PenStyle.DashLine)
+        )
+        self.addItem(self.target_line, ignoreBounds=True)
+        self.target_line.setZValue(0)
+
+        # Hoogtegeschiedenis: één kilometer links van het vliegtuig
+        self.history = deque()
+        self.total_distance = 0.0  # km
+        self.previous_position = None
+        self.flown_line = pg.PlotDataItem(
+            [], [], pen=pg.mkPen("#3b82f6", width=4)
+        )
+        self.addItem(self.flown_line, ignoreBounds=True)
+        self.flown_line.setZValue(1)
+
+        # Kopieer het bestaande vliegtuigsymbool en normaliseer het
+        # voor ScatterPlotItem (symboolgrootte in schermpixels).
+        aircraft_path = QPainterPath(aircraft_item.path())
+        bounds = aircraft_path.boundingRect()
+        center = bounds.center()
+        aircraft_path.translate(-center.x(), -center.y())
+        scale = 1.0 / max(bounds.width(), bounds.height())
+        aircraft_path = QTransform.fromScale(scale, scale).map(aircraft_path)
+        rotation = QTransform()
+        rotation.rotate(90)
+        aircraft_path = rotation.map(aircraft_path)
+
+        self.aircraft = pg.ScatterPlotItem(
+            x=[1.0], y=[1.0], symbol=aircraft_path,
+            size=31, pxMode=True,
+            pen=pg.mkPen("white", width=1),
+            brush=pg.mkBrush("white")
+        )
+        self.addItem(self.aircraft, ignoreBounds=True)
+        self.aircraft.setZValue(10)
+
+        # Stel het bereik pas in nadat alle elementen zijn toegevoegd.
+        # x=0: een kilometer geleden; x=1: nu; 0.15 km marge rechts.
+        view = self.getViewBox()
+        view.disableAutoRange()
+        view.setRange(xRange=(0.0, 1.15), yRange=(0.0, 5.0),
+                      padding=0, disableAutoRange=True)
+
+    def update_altitude(self, simulation):
+        altitude = simulation.altitude / 1000
+        target_altitude = simulation.target_altitude / 1000
+        x, y = simulation.x, simulation.y
+
+        if self.previous_position is not None:
+            old_x, old_y = self.previous_position
+            self.total_distance += math.hypot(x - old_x, y - old_y) / 1000
+        self.previous_position = (x, y)
+
+        sample = (self.total_distance, altitude)
+        if self.history and self.history[-1][0] == self.total_distance:
+            self.history[-1] = sample
+        else:
+            self.history.append(sample)
+
+        # Bewaar een extra punt voor interpolatie op exact 1 km geleden.
+        cutoff = self.total_distance - 1.0
+        while len(self.history) > 1 and self.history[1][0] <= cutoff:
+            self.history.popleft()
+
+        distances = [s - self.total_distance for s, h in self.history]
+        altitudes = [h for s, h in self.history]
+        if len(distances) > 1 and distances[0] < -1.0:
+            fraction = (-1.0 - distances[0]) / (distances[1] - distances[0])
+            altitudes[0] += fraction * (altitudes[1] - altitudes[0])
+            distances[0] = -1.0
+
+        # Gebruik dezelfde x-coördinaat voor de lijn en het vliegtuig.
+        self.flown_line.setData([d + 1.0 for d in distances], altitudes)
+        self.aircraft.setData(x=[1.0], y=[altitude])
+        self.target_line.setValue(target_altitude)
+
+    def reset_flight(self):
+        self.history.clear()
+        self.total_distance = 0.0
+        self.previous_position = None
+        self.flown_line.setData([], [])

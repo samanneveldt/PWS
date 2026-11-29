@@ -4,7 +4,7 @@ from PySide6.QtWidgets import (
     QVBoxLayout, QLabel, QFrame
 )
 from PySide6.QtCore import Qt, QTimer
-from visualization import RouteVisualization
+from visualization import RouteVisualization, AltitudeVisualization
 from controls import ControlsPanel
 from flight_logger import FlightLogger
 import simulation
@@ -58,6 +58,8 @@ class FlightSimulatorWindow(QMainWindow):
             "Bediening en vluchtgegevens"
         )
         self.route_visualization = RouteVisualization()
+
+        self.altitude_visualization = AltitudeVisualization(self.route_visualization.aircraft)
         
         self.routes = load_routes()
 
@@ -99,14 +101,25 @@ class FlightSimulatorWindow(QMainWindow):
 
         self.on_route_changed(0)
 
+        # Routevisualisatie toevoegen
         self.route_panel.layout().insertWidget(
             1,
             self.route_visualization,
             1
         )
 
+        # Hoogtevisualisatie toevoegen
+        self.altitude_panel.layout().insertWidget(
+            1,
+            self.altitude_visualization,
+            1
+        )
+
+        # Beginwaarden weergeven
+        self.altitude_visualization.update_altitude(simulation)
         self.controls_widget.update_values()
 
+        # Panelen toevoegen aan de hoofd-layout
         content.addWidget(self.altitude_panel, 2)
         content.addWidget(self.route_panel, 5)
         content.addWidget(self.controls_panel, 3)
@@ -212,6 +225,7 @@ class FlightSimulatorWindow(QMainWindow):
             y=simulation.y,
             heading=simulation.heading
         )
+        self.altitude_visualization.update_altitude(simulation)
 
         self.controls_widget.update_values(dt)
         self.update_route_availability()
@@ -242,6 +256,8 @@ class FlightSimulatorWindow(QMainWindow):
 
         # Visualisatie resetten
         self.route_visualization.reset_flight()
+        self.altitude_visualization.reset_flight()
+        self.altitude_visualization.update_altitude(simulation)
 
         # Vluchtgegevens resetten
         self.controls_widget.clear_vertical_history()
