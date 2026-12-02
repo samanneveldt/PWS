@@ -1,0 +1,716 @@
+{
+  "dt_s": 0.025,
+  "lookahead_s": 19.1,
+  "max_turn_deg_s": 3.0,
+  "lookahead_model": "snelheid_hoek",
+  "min_lookahead_s": 5.0,
+  "max_lookahead_s": 40.0,
+  "opt_speed_m_s": 100.0,
+  "validation_speeds_m_s": [
+    50.0,
+    150.0
+  ],
+  "arrival_radius_m": 100.0,
+  "timeout": "min(3 * routelengte / snelheid + 120 s, max_test_duration_s)",
+  "max_test_duration_s": 1800.0,
+  "wind_model": "niet gemodelleerd",
+  "altitude_m": 1000,
+  "heading_convention": "north_cw",
+  "suite": "grid",
+  "fixed_heading_pid": {
+    "id": "vast",
+    "kp": 0.5,
+    "ki": 0.1,
+    "kd": 0.05
+  },
+  "ranking_metric": "mean_active_xte_m",
+  "state_tests": {
+    "initial_altitude_m": 1000.0,
+    "initial_heading_deg": 90.0,
+    "duration_s": 60.0,
+    "step_time_s": 10.0,
+    "correction_duration_s": 180.0,
+    "altitude_step_m": 500.0,
+    "heading_step_deg": 90.0,
+    "altitude_tolerance_m": 5.0,
+    "heading_tolerance_deg": 1.0,
+    "settle_hold_s": 10.0
+  },
+  "xte_definition": "absolute_xte_m: minimumafstand tot eindige segmenten van volledige route; signed_active_xte_m: getekende afstand tot drager actief segment; absolute_active_xte_m: absolute waarde daarvan",
+  "ranking": "Ongewogen gemiddelde van route-MAE; alleen volledig geldige configuraties",
+  "sources_sha256": {
+    "simulation.py": "d4364883118082cb1b1ed1d3795f5e1d982af3d31933d6317261e803cef3649a",
+    "autopilot.py": "3f7cc50ac931a93f13dbe800b94fea584c06bf6d49335a5cffbf4951fee74375",
+    "routes.json": "a0e77d069e5d7142fae0a22cdbbb2c0d5fe030ca2a4c4f6b7556689a9daa8322",
+    "flight_logger.py": "1f60e5c698bb30c508e2285044d6bd86c2fe71e21b43cf2435566af97bbfeb7a"
+  },
+  "analysis_sha256": "bb0de236ec307682ff37dc18e2cf5a9be67da4b0c23b4d2db3060d99d71e7208",
+  "routes": [
+    {
+      "id": "R01",
+      "name": "Route 1 — Oostwaarts",
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          4000.0,
+          0.0
+        ],
+        [
+          10000.0,
+          4000.0
+        ],
+        [
+          14000.0,
+          8000.0
+        ],
+        [
+          20000.0,
+          6000.0
+        ]
+      ]
+    },
+    {
+      "id": "R02",
+      "name": "Route 2 — Noordwaarts",
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          2000.0,
+          6000.0
+        ],
+        [
+          8000.0,
+          10000.0
+        ],
+        [
+          12000.0,
+          14000.0
+        ],
+        [
+          18000.0,
+          16000.0
+        ]
+      ]
+    },
+    {
+      "id": "R03",
+      "name": "Route 3 — Rechte vlucht",
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          3000.0
+        ],
+        [
+          0.0,
+          6000.0
+        ],
+        [
+          0.0,
+          9000.0
+        ]
+      ]
+    }
+  ],
+  "configs": [
+    {
+      "id": "01",
+      "kp": 0.25,
+      "ki": 0.0,
+      "kd": 0.0
+    },
+    {
+      "id": "02",
+      "kp": 0.25,
+      "ki": 0.0,
+      "kd": 0.05
+    },
+    {
+      "id": "03",
+      "kp": 0.25,
+      "ki": 0.01,
+      "kd": 0.0
+    },
+    {
+      "id": "04",
+      "kp": 0.25,
+      "ki": 0.01,
+      "kd": 0.05
+    },
+    {
+      "id": "05",
+      "kp": 0.25,
+      "ki": 0.1,
+      "kd": 0.0
+    },
+    {
+      "id": "06",
+      "kp": 0.25,
+      "ki": 0.1,
+      "kd": 0.05
+    },
+    {
+      "id": "07",
+      "kp": 0.75,
+      "ki": 0.0,
+      "kd": 0.0
+    },
+    {
+      "id": "08",
+      "kp": 0.75,
+      "ki": 0.0,
+      "kd": 0.05
+    },
+    {
+      "id": "09",
+      "kp": 0.75,
+      "ki": 0.01,
+      "kd": 0.0
+    },
+    {
+      "id": "10",
+      "kp": 0.75,
+      "ki": 0.01,
+      "kd": 0.05
+    },
+    {
+      "id": "11",
+      "kp": 0.75,
+      "ki": 0.1,
+      "kd": 0.0
+    },
+    {
+      "id": "12",
+      "kp": 0.75,
+      "ki": 0.1,
+      "kd": 0.05
+    },
+    {
+      "id": "13",
+      "kp": 1.5,
+      "ki": 0.0,
+      "kd": 0.0
+    },
+    {
+      "id": "14",
+      "kp": 1.5,
+      "ki": 0.0,
+      "kd": 0.05
+    },
+    {
+      "id": "15",
+      "kp": 1.5,
+      "ki": 0.01,
+      "kd": 0.0
+    },
+    {
+      "id": "16",
+      "kp": 1.5,
+      "ki": 0.01,
+      "kd": 0.05
+    },
+    {
+      "id": "17",
+      "kp": 1.5,
+      "ki": 0.1,
+      "kd": 0.0
+    },
+    {
+      "id": "18",
+      "kp": 1.5,
+      "ki": 0.1,
+      "kd": 0.05
+    },
+    {
+      "id": "19",
+      "kp": 0.5,
+      "ki": 0.1,
+      "kd": 0.05
+    },
+    {
+      "id": "KP01",
+      "kp": 0.1,
+      "ki": 0.1,
+      "kd": 0.05
+    },
+    {
+      "id": "KP02",
+      "kp": 0.2,
+      "ki": 0.1,
+      "kd": 0.05
+    },
+    {
+      "id": "KP03",
+      "kp": 0.3,
+      "ki": 0.1,
+      "kd": 0.05
+    },
+    {
+      "id": "KP04",
+      "kp": 0.4,
+      "ki": 0.1,
+      "kd": 0.05
+    },
+    {
+      "id": "KP06",
+      "kp": 0.6,
+      "ki": 0.1,
+      "kd": 0.05
+    },
+    {
+      "id": "KP07",
+      "kp": 0.7,
+      "ki": 0.1,
+      "kd": 0.05
+    },
+    {
+      "id": "KP08",
+      "kp": 0.8,
+      "ki": 0.1,
+      "kd": 0.05
+    },
+    {
+      "id": "KP09",
+      "kp": 0.9,
+      "ki": 0.1,
+      "kd": 0.05
+    },
+    {
+      "id": "KP10",
+      "kp": 1.0,
+      "ki": 0.1,
+      "kd": 0.05
+    },
+    {
+      "id": "KP11",
+      "kp": 1.1,
+      "ki": 0.1,
+      "kd": 0.05
+    },
+    {
+      "id": "KP12",
+      "kp": 1.2,
+      "ki": 0.1,
+      "kd": 0.05
+    },
+    {
+      "id": "KP13",
+      "kp": 1.3,
+      "ki": 0.1,
+      "kd": 0.05
+    },
+    {
+      "id": "KP14",
+      "kp": 1.4,
+      "ki": 0.1,
+      "kd": 0.05
+    },
+    {
+      "id": "KI01",
+      "kp": 0.5,
+      "ki": 0.0,
+      "kd": 0.05
+    },
+    {
+      "id": "KI02",
+      "kp": 0.5,
+      "ki": 0.01,
+      "kd": 0.05
+    },
+    {
+      "id": "KI03",
+      "kp": 0.5,
+      "ki": 0.02,
+      "kd": 0.05
+    },
+    {
+      "id": "KI04",
+      "kp": 0.5,
+      "ki": 0.03,
+      "kd": 0.05
+    },
+    {
+      "id": "KI05",
+      "kp": 0.5,
+      "ki": 0.04,
+      "kd": 0.05
+    },
+    {
+      "id": "KI06",
+      "kp": 0.5,
+      "ki": 0.05,
+      "kd": 0.05
+    },
+    {
+      "id": "KI07",
+      "kp": 0.5,
+      "ki": 0.06,
+      "kd": 0.05
+    },
+    {
+      "id": "KI08",
+      "kp": 0.5,
+      "ki": 0.07,
+      "kd": 0.05
+    },
+    {
+      "id": "KI09",
+      "kp": 0.5,
+      "ki": 0.08,
+      "kd": 0.05
+    },
+    {
+      "id": "KI10",
+      "kp": 0.5,
+      "ki": 0.09,
+      "kd": 0.05
+    },
+    {
+      "id": "KI12",
+      "kp": 0.5,
+      "ki": 0.11,
+      "kd": 0.05
+    },
+    {
+      "id": "KI13",
+      "kp": 0.5,
+      "ki": 0.12,
+      "kd": 0.05
+    },
+    {
+      "id": "KI14",
+      "kp": 0.5,
+      "ki": 0.13,
+      "kd": 0.05
+    },
+    {
+      "id": "KI15",
+      "kp": 0.5,
+      "ki": 0.14,
+      "kd": 0.05
+    },
+    {
+      "id": "KD01",
+      "kp": 0.5,
+      "ki": 0.1,
+      "kd": 0.0
+    },
+    {
+      "id": "KD02",
+      "kp": 0.5,
+      "ki": 0.1,
+      "kd": 0.01
+    },
+    {
+      "id": "KD03",
+      "kp": 0.5,
+      "ki": 0.1,
+      "kd": 0.02
+    },
+    {
+      "id": "KD04",
+      "kp": 0.5,
+      "ki": 0.1,
+      "kd": 0.03
+    },
+    {
+      "id": "KD05",
+      "kp": 0.5,
+      "ki": 0.1,
+      "kd": 0.04
+    },
+    {
+      "id": "KD07",
+      "kp": 0.5,
+      "ki": 0.1,
+      "kd": 0.06
+    },
+    {
+      "id": "KD08",
+      "kp": 0.5,
+      "ki": 0.1,
+      "kd": 0.07
+    },
+    {
+      "id": "KD09",
+      "kp": 0.5,
+      "ki": 0.1,
+      "kd": 0.08
+    },
+    {
+      "id": "KD10",
+      "kp": 0.5,
+      "ki": 0.1,
+      "kd": 0.09
+    },
+    {
+      "id": "KD11",
+      "kp": 0.5,
+      "ki": 0.1,
+      "kd": 0.1
+    },
+    {
+      "id": "KD12",
+      "kp": 0.5,
+      "ki": 0.1,
+      "kd": 0.11
+    },
+    {
+      "id": "KD13",
+      "kp": 0.5,
+      "ki": 0.1,
+      "kd": 0.12
+    },
+    {
+      "id": "KD14",
+      "kp": 0.5,
+      "ki": 0.1,
+      "kd": 0.13
+    },
+    {
+      "id": "KD15",
+      "kp": 0.5,
+      "ki": 0.1,
+      "kd": 0.14
+    }
+  ],
+  "search_mode": "both",
+  "scan_membership": [
+    {
+      "parameter": "kp",
+      "value": 0.1,
+      "test": "KP01"
+    },
+    {
+      "parameter": "kp",
+      "value": 0.2,
+      "test": "KP02"
+    },
+    {
+      "parameter": "kp",
+      "value": 0.3,
+      "test": "KP03"
+    },
+    {
+      "parameter": "kp",
+      "value": 0.4,
+      "test": "KP04"
+    },
+    {
+      "parameter": "kp",
+      "value": 0.5,
+      "test": "19"
+    },
+    {
+      "parameter": "kp",
+      "value": 0.6,
+      "test": "KP06"
+    },
+    {
+      "parameter": "kp",
+      "value": 0.7,
+      "test": "KP07"
+    },
+    {
+      "parameter": "kp",
+      "value": 0.8,
+      "test": "KP08"
+    },
+    {
+      "parameter": "kp",
+      "value": 0.9,
+      "test": "KP09"
+    },
+    {
+      "parameter": "kp",
+      "value": 1.0,
+      "test": "KP10"
+    },
+    {
+      "parameter": "kp",
+      "value": 1.1,
+      "test": "KP11"
+    },
+    {
+      "parameter": "kp",
+      "value": 1.2,
+      "test": "KP12"
+    },
+    {
+      "parameter": "kp",
+      "value": 1.3,
+      "test": "KP13"
+    },
+    {
+      "parameter": "kp",
+      "value": 1.4,
+      "test": "KP14"
+    },
+    {
+      "parameter": "kp",
+      "value": 1.5,
+      "test": "18"
+    },
+    {
+      "parameter": "ki",
+      "value": 0.0,
+      "test": "KI01"
+    },
+    {
+      "parameter": "ki",
+      "value": 0.01,
+      "test": "KI02"
+    },
+    {
+      "parameter": "ki",
+      "value": 0.02,
+      "test": "KI03"
+    },
+    {
+      "parameter": "ki",
+      "value": 0.03,
+      "test": "KI04"
+    },
+    {
+      "parameter": "ki",
+      "value": 0.04,
+      "test": "KI05"
+    },
+    {
+      "parameter": "ki",
+      "value": 0.05,
+      "test": "KI06"
+    },
+    {
+      "parameter": "ki",
+      "value": 0.06,
+      "test": "KI07"
+    },
+    {
+      "parameter": "ki",
+      "value": 0.07,
+      "test": "KI08"
+    },
+    {
+      "parameter": "ki",
+      "value": 0.08,
+      "test": "KI09"
+    },
+    {
+      "parameter": "ki",
+      "value": 0.09,
+      "test": "KI10"
+    },
+    {
+      "parameter": "ki",
+      "value": 0.1,
+      "test": "19"
+    },
+    {
+      "parameter": "ki",
+      "value": 0.11,
+      "test": "KI12"
+    },
+    {
+      "parameter": "ki",
+      "value": 0.12,
+      "test": "KI13"
+    },
+    {
+      "parameter": "ki",
+      "value": 0.13,
+      "test": "KI14"
+    },
+    {
+      "parameter": "ki",
+      "value": 0.14,
+      "test": "KI15"
+    },
+    {
+      "parameter": "kd",
+      "value": 0.0,
+      "test": "KD01"
+    },
+    {
+      "parameter": "kd",
+      "value": 0.01,
+      "test": "KD02"
+    },
+    {
+      "parameter": "kd",
+      "value": 0.02,
+      "test": "KD03"
+    },
+    {
+      "parameter": "kd",
+      "value": 0.03,
+      "test": "KD04"
+    },
+    {
+      "parameter": "kd",
+      "value": 0.04,
+      "test": "KD05"
+    },
+    {
+      "parameter": "kd",
+      "value": 0.05,
+      "test": "19"
+    },
+    {
+      "parameter": "kd",
+      "value": 0.06,
+      "test": "KD07"
+    },
+    {
+      "parameter": "kd",
+      "value": 0.07,
+      "test": "KD08"
+    },
+    {
+      "parameter": "kd",
+      "value": 0.08,
+      "test": "KD09"
+    },
+    {
+      "parameter": "kd",
+      "value": 0.09,
+      "test": "KD10"
+    },
+    {
+      "parameter": "kd",
+      "value": 0.1,
+      "test": "KD11"
+    },
+    {
+      "parameter": "kd",
+      "value": 0.11,
+      "test": "KD12"
+    },
+    {
+      "parameter": "kd",
+      "value": 0.12,
+      "test": "KD13"
+    },
+    {
+      "parameter": "kd",
+      "value": 0.13,
+      "test": "KD14"
+    },
+    {
+      "parameter": "kd",
+      "value": 0.14,
+      "test": "KD15"
+    }
+  ],
+  "status": "fout",
+  "error": "Traceback (most recent call last):\n  File \"/Users/samanneveldt/Documents/GitHub/PWS/pid_analysis_v5.py\", line 528, in execute\n    do_jobs([(r,c,OPT_SPEED) for c in configs for r in routes],'optimalisatie',angle_correction)\n  File \"/Users/samanneveldt/Documents/GitHub/PWS/pid_analysis_v5.py\", line 513, in do_jobs\n    row=run_flight(project,out,route,cfg,speed,phase,stop,angle_correction=model,max_duration=max_duration)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/samanneveldt/Documents/GitHub/PWS/pid_analysis_v5.py\", line 277, in run_flight\n    sim = fresh_simulation(project)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/samanneveldt/Documents/GitHub/PWS/pid_analysis_v5.py\", line 165, in fresh_simulation\n    sim = importlib.import_module('simulation')\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/importlib/__init__.py\", line 90, in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<frozen importlib._bootstrap>\", line 1387, in _gcd_import\n  File \"<frozen importlib._bootstrap>\", line 1360, in _find_and_load\n  File \"<frozen importlib._bootstrap>\", line 1331, in _find_and_load_unlocked\n  File \"<frozen importlib._bootstrap>\", line 935, in _load_unlocked\n  File \"<frozen importlib._bootstrap_external>\", line 995, in exec_module\n  File \"<frozen importlib._bootstrap_external>\", line 1133, in get_code\n  File \"<frozen importlib._bootstrap_external>\", line 1063, in source_to_code\n  File \"<frozen importlib._bootstrap>\", line 488, in _call_with_frames_removed\n  File \"/Users/samanneveldt/Documents/GitHub/PWS/simulation.py\", line 29\n    heading_pid = PID(Kp=0,75, Ki=0, Kd=0,05)\n                                          ^\nSyntaxError: leading zeros in decimal integer literals are not permitted; use an 0o prefix for octal integers\n"
+}

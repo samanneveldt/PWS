@@ -19,15 +19,20 @@ current_waypoint_index = 0
 route_following = True
 waypoint_radius = 200.0
 route_segment_index = 0
-lookahead_distance = 1000.0
+min_lookahead_time = 5.0
+max_lookahead_time = 40.0
+lookahead_time = 19.1
+lookahead_distance = 2000.0
+lookahead_angle_correction = True
 
-altitude_pid = PID(Kp=0.5, Ki=0.1, Kd=0.05)
-heading_pid = PID(Kp=0.5, Ki=0.0, Kd=0.0)
+altitude_pid = PID(Kp=0.25, Ki=0.0, Kd=0.05)
+heading_pid = PID(Kp=0.75, Ki=0, Kd=0.05)
 
 def step(dt):
-    global time, x, y, altitude, target_altitude, heading, target_heading, airspeed, target_speed, vertical_speed, current_waypoint_index, cross_track_error
+    global time, x, y, altitude, target_altitude, heading, target_heading, airspeed, target_speed, vertical_speed, current_waypoint_index, cross_track_error, lookahead_distance
     time += dt
     airspeed = target_speed
+    lookahead_distance = calculate_lookahead(airspeed)
 
     altitude_correction = altitude_pid.update(
         setpoint=target_altitude,
@@ -244,3 +249,83 @@ def calculate_cross_track_error():
     )
 
     return error
+
+def initialize_heading():
+    global heading, target_heading
+
+    for waypoint_x, waypoint_y in route_waypoints:
+
+        dx = waypoint_x - x
+        dy = waypoint_y - y
+
+        # Waypoint op de huidige positie overslaan
+        if math.hypot(dx, dy) < 0.001:
+            continue
+
+        # Beginheading berekenen
+        heading = math.degrees(
+            math.atan2(dx, dy)
+        ) % 360
+
+        target_heading = heading
+
+        break
+
+def calculate_turn_angle(a, b, c):
+
+    # Richting van het huidige routesegment
+    dx1 = b[0] - a[0]
+    dy1 = b[1] - a[1]
+
+    # Richting van het volgende routesegment
+    dx2 = c[0] - b[0]
+    dy2 = c[1] - b[1]
+
+    # Routesegmenten zonder lengte afvangen
+    if math.hypot(dx1, dy1) == 0:
+        return 0.0
+
+    if math.hypot(dx2, dy2) == 0:
+        return 0.0
+
+    # Koers van beide routesegmenten
+    heading_1 = math.degrees(math.atan2(dx1, dy1))
+    heading_2 = math.degrees(math.atan2(dx2, dy2))
+
+    # Kleinste hoek tussen de twee koersen
+    turn_angle = (heading_2 - heading_1 + 180) % 360 - 180
+
+    return abs(turn_angle)
+
+def calculate_lookahead(speed):
+    if not lookahead_angle_correction:
+        return speed * lookahead_time
+
+    i = route_segment_index
+
+    # Standaardwaarde bij een recht of laatste segment
+    effective_time = min_lookahead_time
+
+    # Controleren of er een volgende bocht bestaat
+    if 0 <= i and i + 2 < len(route_waypoints):
+
+        a = route_waypoints[i]
+        b = route_waypoints[i + 1]
+        c = route_waypoints[i + 2]
+
+        turn_angle = calculate_turn_angle(a, b, c)
+
+        # Correctiefactor op basis van de bochthoek
+        angle_factor = math.tan(
+            math.radians(min(turn_angle, 179.0) / 2)
+        )
+
+        effective_time = lookahead_time * angle_factor
+
+        # Minimale en maximale look-ahead
+        effective_time = max(
+            min_lookahead_time,
+            min(max_lookahead_time, effective_time)
+        )
+
+    return speed * effective_time

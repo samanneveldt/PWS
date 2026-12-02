@@ -1,0 +1,249 @@
+{
+  "dt_s": 0.025,
+  "lookahead_s": 19.1,
+  "max_turn_deg_s": 3.0,
+  "lookahead_model": "snelheid_hoek",
+  "min_lookahead_s": 5.0,
+  "max_lookahead_s": 40.0,
+  "opt_speed_m_s": 100.0,
+  "validation_speeds_m_s": [
+    50.0,
+    150.0
+  ],
+  "arrival_radius_m": 100.0,
+  "timeout": "min(3 * routelengte / snelheid + 120 s, max_test_duration_s)",
+  "max_test_duration_s": 1800.0,
+  "wind_model": "niet gemodelleerd",
+  "altitude_m": 1000,
+  "heading_convention": "north_cw",
+  "suite": "grid",
+  "fixed_heading_pid": {
+    "id": "vast",
+    "kp": 0.5,
+    "ki": 0.1,
+    "kd": 0.05
+  },
+  "ranking_metric": "mean_active_xte_m",
+  "state_tests": {
+    "initial_altitude_m": 1000.0,
+    "initial_heading_deg": 90.0,
+    "duration_s": 60.0,
+    "step_time_s": 10.0,
+    "correction_duration_s": 180.0,
+    "altitude_step_m": 500.0,
+    "heading_step_deg": 90.0,
+    "altitude_tolerance_m": 5.0,
+    "heading_tolerance_deg": 1.0,
+    "settle_hold_s": 10.0
+  },
+  "xte_definition": "absolute_xte_m: minimumafstand tot eindige segmenten van volledige route; signed_active_xte_m: getekende afstand tot drager actief segment; absolute_active_xte_m: absolute waarde daarvan",
+  "ranking": "Ongewogen gemiddelde van route-MAE; alleen volledig geldige configuraties",
+  "sources_sha256": {
+    "simulation.py": "947bfa21de88b29df54540b1cceae051bfef991440767acd54d1219affecff8a",
+    "autopilot.py": "3f7cc50ac931a93f13dbe800b94fea584c06bf6d49335a5cffbf4951fee74375",
+    "routes.json": "a0e77d069e5d7142fae0a22cdbbb2c0d5fe030ca2a4c4f6b7556689a9daa8322",
+    "flight_logger.py": "1f60e5c698bb30c508e2285044d6bd86c2fe71e21b43cf2435566af97bbfeb7a"
+  },
+  "analysis_sha256": "bb0de236ec307682ff37dc18e2cf5a9be67da4b0c23b4d2db3060d99d71e7208",
+  "routes": [
+    {
+      "id": "R01",
+      "name": "Route 1 — Oostwaarts",
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          4000.0,
+          0.0
+        ],
+        [
+          10000.0,
+          4000.0
+        ],
+        [
+          14000.0,
+          8000.0
+        ],
+        [
+          20000.0,
+          6000.0
+        ]
+      ]
+    },
+    {
+      "id": "R02",
+      "name": "Route 2 — Noordwaarts",
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          2000.0,
+          6000.0
+        ],
+        [
+          8000.0,
+          10000.0
+        ],
+        [
+          12000.0,
+          14000.0
+        ],
+        [
+          18000.0,
+          16000.0
+        ]
+      ]
+    },
+    {
+      "id": "R03",
+      "name": "Route 3 — Rechte vlucht",
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          3000.0
+        ],
+        [
+          0.0,
+          6000.0
+        ],
+        [
+          0.0,
+          9000.0
+        ]
+      ]
+    }
+  ],
+  "configs": [
+    {
+      "id": "01",
+      "kp": 0.25,
+      "ki": 0.0,
+      "kd": 0.0
+    },
+    {
+      "id": "02",
+      "kp": 0.25,
+      "ki": 0.0,
+      "kd": 0.05
+    },
+    {
+      "id": "03",
+      "kp": 0.25,
+      "ki": 0.01,
+      "kd": 0.0
+    },
+    {
+      "id": "04",
+      "kp": 0.25,
+      "ki": 0.01,
+      "kd": 0.05
+    },
+    {
+      "id": "05",
+      "kp": 0.25,
+      "ki": 0.1,
+      "kd": 0.0
+    },
+    {
+      "id": "06",
+      "kp": 0.25,
+      "ki": 0.1,
+      "kd": 0.05
+    },
+    {
+      "id": "07",
+      "kp": 0.75,
+      "ki": 0.0,
+      "kd": 0.0
+    },
+    {
+      "id": "08",
+      "kp": 0.75,
+      "ki": 0.0,
+      "kd": 0.05
+    },
+    {
+      "id": "09",
+      "kp": 0.75,
+      "ki": 0.01,
+      "kd": 0.0
+    },
+    {
+      "id": "10",
+      "kp": 0.75,
+      "ki": 0.01,
+      "kd": 0.05
+    },
+    {
+      "id": "11",
+      "kp": 0.75,
+      "ki": 0.1,
+      "kd": 0.0
+    },
+    {
+      "id": "12",
+      "kp": 0.75,
+      "ki": 0.1,
+      "kd": 0.05
+    },
+    {
+      "id": "13",
+      "kp": 1.5,
+      "ki": 0.0,
+      "kd": 0.0
+    },
+    {
+      "id": "14",
+      "kp": 1.5,
+      "ki": 0.0,
+      "kd": 0.05
+    },
+    {
+      "id": "15",
+      "kp": 1.5,
+      "ki": 0.01,
+      "kd": 0.0
+    },
+    {
+      "id": "16",
+      "kp": 1.5,
+      "ki": 0.01,
+      "kd": 0.05
+    },
+    {
+      "id": "17",
+      "kp": 1.5,
+      "ki": 0.1,
+      "kd": 0.0
+    },
+    {
+      "id": "18",
+      "kp": 1.5,
+      "ki": 0.1,
+      "kd": 0.05
+    },
+    {
+      "id": "19",
+      "kp": 0.5,
+      "ki": 0.1,
+      "kd": 0.05
+    }
+  ],
+  "search_mode": "grid",
+  "scan_membership": [],
+  "status": "gereed",
+  "validation_tests": [
+    "08",
+    "07",
+    "13",
+    "19"
+  ]
+}

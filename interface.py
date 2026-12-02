@@ -11,7 +11,7 @@ import simulation
 import math
 import json
 
-dt = 0.025  # Tijdstap in seconden (25 milliseconden)
+dt = 0.025 # Tijdstap in seconden (25 milliseconden)
 
 class FlightSimulatorWindow(QMainWindow):
     def __init__(self):
@@ -210,6 +210,14 @@ class FlightSimulatorWindow(QMainWindow):
         simulation.current_waypoint_index = 0
         simulation.route_following = True
         simulation.route_segment_index = 0
+
+        simulation.initialize_heading()
+
+        self.route_visualization.aircraft.setRotation(
+            simulation.heading
+        )
+
+        self.controls_widget.update_values()
 
     def update_simulation(self):
         # Eén tijdstap van 25 milliseconden

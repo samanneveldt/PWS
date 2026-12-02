@@ -1,0 +1,10 @@
+﻿route,speed_m_s,kp,ki,kd,metric,model_a_mae_m,model_b_mae_m,model_a_status,model_b_status,valid_pair,improvement_pct
+Route 1 — Oostwaarts,100.0,0.75,0.0,0.05,mean_active_xte_m,102.08899110971416,12.537659847525983,voltooid,voltooid,True,87.71889141890739
+Route 2 — Noordwaarts,100.0,0.75,0.0,0.05,mean_active_xte_m,71.54119325088669,3.204199616997274,voltooid,voltooid,True,95.52118231274042
+Route 3 — Rechte vlucht,100.0,0.75,0.0,0.05,mean_active_xte_m,0.0,0.0,voltooid,voltooid,True,
+Route 1 — Oostwaarts,50.0,0.75,0.0,0.05,mean_active_xte_m,25.954099570287717,3.1223406116536707,voltooid,voltooid,True,87.96975944706581
+Route 2 — Noordwaarts,50.0,0.75,0.0,0.05,mean_active_xte_m,18.888236463204368,0.8002383751808627,voltooid,voltooid,True,95.76329755962243
+Route 3 — Rechte vlucht,50.0,0.75,0.0,0.05,mean_active_xte_m,0.0,0.0,voltooid,voltooid,True,
+Route 1 — Oostwaarts,150.0,0.75,0.0,0.05,mean_active_xte_m,216.5958765362293,28.13565696786631,voltooid,voltooid,True,87.0100680503213
+Route 2 — Noordwaarts,150.0,0.75,0.0,0.05,mean_active_xte_m,142.02239104462816,7.213896276678731,voltooid,voltooid,True,94.92059229279425
+Route 3 — Rechte vlucht,150.0,0.75,0.0,0.05,mean_active_xte_m,0.0,0.0,voltooid,voltooid,True,

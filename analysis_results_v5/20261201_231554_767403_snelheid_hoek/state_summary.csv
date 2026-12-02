@@ -1,0 +1,2 @@
+﻿scenario,chapter,status,samples,duration_s,heading_kp,heading_ki,heading_kd,altitude_pid,height_mae_m,height_max_m,heading_mae_deg,heading_max_deg,height_overshoot_m,height_settling_s,heading_overshoot_deg,heading_settling_s,speed_mae_m_s,speed_max_m_s,max_turn_deg_s,data_file
+behoud,10.2,voltooid,2400,60.0,0.75,0.0,0.05,"{""Kp"": 0.25, ""Ki"": 0.0, ""Kd"": 0.05}",0.0,0.0,0.0,0.0,,,,,0.0,0.0,0.0,10_2/behoud/data.csv
