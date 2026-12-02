@@ -1,0 +1,54 @@
+name: Build PWS Flight Simulator
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.platform }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: windows-2025
+            platform: Windows-x64
+            architecture: x64
+          - runner: macos-15-intel
+            platform: macOS-Intel
+            architecture: x64
+          - runner: macos-15
+            platform: macOS-AppleSilicon
+            architecture: arm64
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          architecture: ${{ matrix.architecture }}
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+          python -m pip install pyinstaller
+      - name: Build simulator
+        run: python -m PyInstaller --noconfirm --clean --onedir --windowed --name PWS-Flight-Simulator --add-data "routes.json:." --add-data "assets:assets" main.py
+      - name: Package Windows application
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: Compress-Archive -Path dist/PWS-Flight-Simulator -DestinationPath PWS-Flight-Simulator-${{ matrix.platform }}.zip
+      - name: Package macOS application
+        if: runner.os == 'macOS'
+        shell: bash
+        run: ditto -c -k --sequesterRsrc --keepParent dist/PWS-Flight-Simulator.app PWS-Flight-Simulator-${{ matrix.platform }}.zip
+      - name: Upload release package
+        uses: actions/upload-artifact@v6
+        with:
+          name: PWS-Flight-Simulator-${{ matrix.platform }}
+          path: PWS-Flight-Simulator-${{ matrix.platform }}.zip
+          if-no-files-found: error

@@ -8,6 +8,9 @@ from PIL import Image
 from PySide6.QtCore import Qt 
 from PySide6.QtGui import QPainterPath, QPen, QBrush, QColor, QTransform
 from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QPushButton, QGraphicsPathItem, QGraphicsItem
+from pathlib import Path
+
+BASE_DIR = Path(__file__).resolve().parent
 
 class RouteVisualization(QWidget):
     def __init__(self):
@@ -109,7 +112,11 @@ class RouteVisualization(QWidget):
         self.aircraft.setPos(0, 0)
 
         # Windroos als tekstoverlay
-        windroos = np.array(Image.open("assets/windroos.png").convert("RGBA"))
+        windroos = np.array(
+        Image.open(
+                BASE_DIR / "assets" / "windroos.png"
+            ).convert("RGBA")
+        )
         self.compass = pg.ImageItem(windroos, axisOrder="row-major")
         self.plot.addItem(self.compass, ignoreBounds=True)
         self.plot.getViewBox().sigRangeChanged.connect(
